@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geared Coaching Bodyfat percentage Calculator</title>
+    <style>
+        /* --- Geared Coaching Brand Styles --- */
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-text-color: #e0e0e0;
+            --secondary-text-color: #a0a0a0;
+            --border-color: #444;
+            --accent-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text-color);
+            margin: 0;
+            /* UPDATED: Replaced flexbox centering with simple padding */
+            padding: 40px 20px; 
+        }
+
+        .calculator-container {
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
+            /* Added margin: auto to center the container horizontally */
+            margin: auto;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        p {
+            text-align: center;
+            color: var(--secondary-text-color);
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--secondary-text-color);
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--primary-text-color);
+            font-size: 1rem;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            cursor: pointer;
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #dcdcdc;
+        }
+
+        #resultaat {
+            margin-top: 25px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            min-height: 30px;
+        }
+
+        #meetpunten-info {
+            font-size: 0.85rem;
+            background-color: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .measurement-images {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap; 
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .measurement-images img {
+            max-width: 300px;
+            height: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 400px) {
+            .measurement-images img {
+                max-width: 80px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+
+        <h2>Bodyfat % Calculator</h2>
+        <p>Based on the Jackson/Pollock 3-point method.</p>
+
+        <div class="input-group">
+            <label for="geslacht">Gender</label>
+            <select id="geslacht" onchange="updateMeetpunten()">
+                <option value="man">Male</option>
+                <option value="vrouw">Female</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="leeftijd">Age (in years) </label>
+            <input type="number" id="leeftijd" placeholder="fe. 30">
+        </div>
+
+        <p id="meetpunten-info"></p>
+
+        <div class="measurement-images" id="measurementImages"></div>
+
+        <div class="input-group">
+            <label id="labelMeting1">Measurement 1 (mm)</label>
+            <input type="number" id="meting1">
+        </div>
+        <div class="input-group">
+            <label id="labelMeting2">Measurement 2 (mm)</label>
+            <input type="number" id="meting2">
+        </div>
+        <div class="input-group">
+            <label id="labelMeting3">Measurement 3 (mm)</label>
+            <input type="number" id="meting3">
+        </div>
+
+        <button onclick="bereken()">Calculate</button>
+
+        <div id="resultaat"></div>
+    </div>
+
+    <script>
+        function updateMeetpunten() {
+            const geslacht = document.getElementById('geslacht').value;
+            const infoElement = document.getElementById('meetpunten-info');
+            const imagesContainer = document.getElementById('measurementImages');
+            imagesContainer.innerHTML = ''; 
+
+            if (geslacht === 'man') {
+                infoElement.innerHTML = "<b>Measurement points for men:</b> Chest, Stomach, Thigh.";
+                document.getElementById('labelMeting1').innerText = "Chest (mm)";
+                document.getElementById('labelMeting2').innerText = "Stomach (mm)";
+                document.getElementById('labelMeting3').innerText = "Thigh (mm)";
+                
+                imagesContainer.innerHTML += '<img src="man_borst.png" alt="Chest Measurement">';
+                imagesContainer.innerHTML += '<img src="man_buik.png" alt="Stomach Measurement">';
+                imagesContainer.innerHTML += '<img src="dijbeen.png" alt="Thigh Measurement">';
+            } else { 
+                infoElement.innerHTML = "<b>Measurement points for women:</b> Triceps, Supra-iliacaal, Thigh.";
+                document.getElementById('labelMeting1').innerText = "Triceps (mm)";
+                document.getElementById('labelMeting2').innerText = "Supra-iliacaal (mm)";
+                document.getElementById('labelMeting3').innerText = "Thigh (mm)";
+
+                imagesContainer.innerHTML += '<img src="vrouw_triceps.png" alt="Triceps Measurement">';
+                imagesContainer.innerHTML += '<img src="vrouw_supra_iliacaal.png" alt="Supra-iliacaal Measurement">';
+                imagesContainer.innerHTML += '<img src="dijbeen.png" alt="Thigh Measurement">';
+            }
+        }
+
+        function bereken() {
+            const geslacht = document.getElementById('geslacht').value;
+            const leeftijd = parseInt(document.getElementById('leeftijd').value);
+            const meting1 = parseFloat(document.getElementById('meting1').value);
+            const meting2 = parseFloat(document.getElementById('meting2').value);
+            const meting3 = parseFloat(document.getElementById('meting3').value);
+            const resultaatElement = document.getElementById('resultaat');
+
+            if (isNaN(leeftijd) || isNaN(meting1) || isNaN(meting2) || isNaN(meting3) || leeftijd <= 0 || meting1 < 0 || meting2 < 0 || meting3 < 0) {
+                resultaatElement.innerText = "Error: Complete all fields correctly.";
+                return;
+            }
+
+            const som_huidplooien = meting1 + meting2 + meting3;
+            let body_density = 0;
+
+            if (geslacht === 'man') {
+                body_density = 1.10938 - (0.0008267 * som_huidplooien) + (0.0000016 * (som_huidplooien**2)) - (0.0002574 * leeftijd);
+            } else { 
+                body_density = 1.0994921 - (0.0009929 * som_huidplooien) + (0.0000023 * (som_huidplooien**2)) - (0.0001392 * leeftijd);
+            }
+
+            if (body_density > 0) {
+                const vetpercentage = (495 / body_density) - 450;
+                resultaatElement.innerText = `Estimated Body fat%: ${vetpercentage.toFixed(1)}%`;
+            } else {
+                resultaatElement.innerText = "Error: Invalid measurements. Check the values.";
+            }
+        }
+        
+        updateMeetpunten();
+    </script>
+
+</body>
+</html>
